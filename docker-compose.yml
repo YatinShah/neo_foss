@@ -1,0 +1,57 @@
+# docker-compose.yml
+services:
+  # Service for the Neo4j graph database
+  neo4j:
+    image: neo4j:latest
+    container_name: neo4j_db
+    ports:
+      - "7474:7474"   # HTTP for Neo4j Browser
+      - "7687:7687"   # Bolt port for client applications
+    volumes:
+      - ./data/neo4j:/data
+    environment:
+      - NEO4J_AUTH=${NEO4J_USERNAME}/${NEO4J_PASSWORD}
+      - NEO4J_ACCEPT_LICENSE_AGREEMENT=yes
+    restart: always
+
+  # Service for the Mixtral language model
+  mixtral:
+    image: ollama/ollama:latest
+    container_name: mixtral_model
+    pull_policy: always
+    ports:
+      - "11434:11434" # Ollama API port
+    volumes:
+      - ./data/ollama:/root/.ollama
+    command: ["serve"]
+    restart: always
+
+  # Application service to handle the integration
+  app:
+    build: ./app
+    image: agentai_app:latest
+    container_name: app_service
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data/faiss:/app/faiss_index
+    environment:
+      - NEO4J_URL=bolt://neo4j_db:7687
+      - NEO4J_USERNAME=${NEO4J_USERNAME}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+      - OLLAMA_HOST=http://mixtral_model:11434
+    depends_on:
+      - neo4j
+      - mixtral
+    restart: always
+
+  firefox:
+    image: jlesage/firefox
+    hostname: firefox
+    container_name: firefox
+    ports:
+      - 5800:5800
+
+networks:
+  default:
+    driver: bridge
