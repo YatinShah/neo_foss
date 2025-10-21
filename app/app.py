@@ -17,8 +17,8 @@ NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
 try:
     # Connect to Neo4j
     neo4j_driver = GraphDatabase.driver(NEO4J_URL, auth=(NEO4J_USERNAME, NEO4J_PASSWORD))
-    # Connect to Ollama/Mixtral
-    llm = OllamaLLM(model="mixtral", base_url=OLLAMA_HOST)
+    # Connect to Ollama/Gemma
+    llm = OllamaLLM(model="gemma:7b", base_url=OLLAMA_HOST)
 except Exception as e:
     print(f"Error initializing services: {e}")
     neo4j_driver = None
@@ -29,8 +29,8 @@ faiss_db = None
 
 @app.on_event("startup")
 async def startup_event():
-    # Example: Pull Mixtral model on startup
-    os.system(f"ollama pull mixtral")
+    # Model is already pulled in the ollama container
+    print("App starting up...")
 
 @app.get("/health")
 async def health_check():
@@ -48,14 +48,14 @@ async def health_check():
     # Check Ollama connection
     if llm:
         try:
-            llm.invoke("Hi")
+            llm.invoke("What is the capital of France?")
             ollama_status = "healthy"
-        except Exception:
-            pass
+        except Exception as e:
+            ollama_status = f"unhealthy: {str(e)}"
 
     return {
         "neo4j": neo4j_status,
-        "mixtral": ollama_status,
+        "gemma": ollama_status,
         "app": "healthy"
     }
 
@@ -75,7 +75,7 @@ async def query_system(text: str):
         neo4j_results = session.run(cypher_query)
         neo4j_data = [record["n"]._properties for record in neo4j_results]
 
-    # Combine results and generate a final response with Mixtral
+    # Combine results and generate a final response with Gemma
     combined_context = f"Neo4j data: {neo4j_data}\nUser query: {text}"
     response = llm.invoke(combined_context)
 

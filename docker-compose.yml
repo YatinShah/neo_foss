@@ -2,7 +2,7 @@
 services:
   # Service for the Neo4j graph database
   neo4j:
-    image: neo4j:latest
+    image: neo4j:5.15.0
     container_name: neo4j_db
     ports:
       - "7474:7474"   # HTTP for Neo4j Browser
@@ -12,18 +12,40 @@ services:
     environment:
       - NEO4J_AUTH=${NEO4J_USERNAME}/${NEO4J_PASSWORD}
       - NEO4J_ACCEPT_LICENSE_AGREEMENT=yes
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "${NEO4J_USERNAME}", "-p", "${NEO4J_PASSWORD}", "RETURN 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     restart: always
 
-  # Service for the Mixtral language model
-  mixtral:
-    image: ollama/ollama:latest
-    container_name: mixtral_model
+  # Service for the Ollama language model
+  ollama:
+    image: ollama/ollama:0.1.17
+    container_name: ollama_model
     pull_policy: always
     ports:
       - "11434:11434" # Ollama API port
     volumes:
       - ./data/ollama:/root/.ollama
-    command: ["serve"]
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["set -x && export OLLAMA_DEBUG=1 && export OLLAMA_VERBOSE=1 && echo 'Starting ollama serve...' && ollama serve & OLLAMA_PID=$! && echo 'Ollama PID: $OLLAMA_PID' && sleep 20 && echo 'Pulling gemma:7b model...' && ollama pull gemma:7b && echo 'Model pulled successfully' && echo 'Waiting for ollama process...' && wait $OLLAMA_PID || echo 'Ollama process terminated with exit code: $?'"]
+    deploy:
+      resources:
+        limits:
+          memory: 10G
+          cpus: '6'
+        reservations:
+          memory: 4G
+          cpus: '2'
+    healthcheck:
+      test: ["CMD", "/bin/sh", "-c", "ollama list | grep gemma || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 10
+      start_period: 300s
     restart: always
 
   # Application service to handle the integration
@@ -39,14 +61,17 @@ services:
       - NEO4J_URL=bolt://neo4j_db:7687
       - NEO4J_USERNAME=${NEO4J_USERNAME}
       - NEO4J_PASSWORD=${NEO4J_PASSWORD}
-      - OLLAMA_HOST=http://mixtral_model:11434
+      - OLLAMA_HOST=http://ollama_model:11434
     depends_on:
-      - neo4j
-      - mixtral
+      neo4j:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    command: ["sh", "-c", "sleep 60 && python app.py"]
     restart: always
 
   firefox:
-    image: jlesage/firefox
+    image: jlesage/firefox:v24.01.1
     hostname: firefox
     container_name: firefox
     ports:
