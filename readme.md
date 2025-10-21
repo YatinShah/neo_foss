@@ -15,14 +15,19 @@ Following Urls are available once all apps start:
     - [App](http://app_service:8000/)
         - Try other urls such as 
             - [Health](http://app_service:8000/health)
+            - [Examples](http://app_service:8000/examples) - Shows example queries that work with the prepopulated FAISS database
             - [Query](http://app_service:8000/query?text=hello)
             - Query URL format: `http://app_service:8000/query?text=<your_question>`
-            - Example queries:
+            - Example queries that work well with the AI knowledge base:
                 - `http://app_service:8000/query?text=What is artificial intelligence?`
                 - `http://app_service:8000/query?text=Tell me about machine learning`
+                - `http://app_service:8000/query?text=How do neural networks work?`
+                - `http://app_service:8000/query?text=What is deep learning?`
+                - `http://app_service:8000/query?text=Explain natural language processing`
+                - `http://app_service:8000/query?text=What is FAISS used for?`
                 - `http://app_service:8000/query?text=How does Neo4j work?`
     - [gemma](http://ollama_model:11434/)
-        - if gemma does not run or shows unhealthy, open a bash command propmpt in container, and run `ollama pull gemma:7b` command. This should start pulling the image and store on volume
+        - if gemma does not run or shows unhealthy, open a bash command prompt in container, and run `ollama pull gemma:7b` command. This should start pulling the image and store on volume
         - next start of the container should pick up the image and run.
 - Troubleshooting: 
     - Delete all volumes from local dir, and restart the services that should download the gemma model and Neo4J db.

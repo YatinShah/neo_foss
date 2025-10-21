@@ -30,12 +30,25 @@ services:
       - ./data/ollama:/root/.ollama
     environment:
       - OLLAMA_HOST=0.0.0.0:11434
+      #some debugging help, since model pull sometimes fails silently or the model does not run due to CPU arch issues
+      - OLLAMA_DEBUG=1
+      - OLLAMA_VERBOSE=1
       - OLLAMA_NUM_PARALLEL=4
       - OLLAMA_MAX_LOADED_MODELS=1
       - OLLAMA_CPU_TARGET=generic
     entrypoint: ["/bin/sh", "-c"]
     # command: ["serve"]
-    command: ["set -x && export OLLAMA_DEBUG=1 && export OLLAMA_VERBOSE=1 && echo 'Starting ollama serve...' && ollama serve & OLLAMA_PID=$! && echo 'Ollama PID: $OLLAMA_PID' && sleep 20 && echo 'Pulling gemma:7b model...' && ollama pull gemma:7b && echo 'Model pulled successfully' && echo 'Waiting for ollama process...' && wait $OLLAMA_PID || echo 'Ollama process terminated with exit code: $?'"]
+    command: 
+      - |
+        echo 'Starting ollama serve...' && 
+        ollama serve & OLLAMA_PID=$! && 
+        echo 'Ollama PID: $OLLAMA_PID' && 
+        sleep 20 && 
+        echo 'Pulling gemma:7b model...' && 
+        ollama pull gemma:7b && 
+        echo 'Model pulled successfully' && 
+        echo 'Waiting for ollama process...' && 
+        wait $OLLAMA_PID || echo 'Ollama process terminated with exit code: $?'
     deploy:
       resources:
         limits:
