@@ -15,7 +15,12 @@ Following Urls are available once all apps start:
     - [App](http://app_service:8000/)
         - Try other urls such as 
             - [Health](http://app_service:8000/health)
-            - [Query](http://app_service:8000/query/<text>)
+            - [Query](http://app_service:8000/query?text=hello)
+            - Query URL format: `http://app_service:8000/query?text=<your_question>`
+            - Example queries:
+                - `http://app_service:8000/query?text=What is artificial intelligence?`
+                - `http://app_service:8000/query?text=Tell me about machine learning`
+                - `http://app_service:8000/query?text=How does Neo4j work?`
     - [gemma](http://ollama_model:11434/)
         - if gemma does not run or shows unhealthy, open a bash command propmpt in container, and run `ollama pull gemma:7b` command. This should start pulling the image and store on volume
         - next start of the container should pick up the image and run.
