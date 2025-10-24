@@ -7,11 +7,12 @@ Ref:
 - to build and run, execute 
 ` docker compose up `
 Following Urls are available once all apps start:
-- In chrome on the linux server run chrome and in chrome give this url to open firefox.
-    - Note, the chrome is a shortcut in the home directory, that refers to 'google-chrome-stable' command.
+- In chrome on the linux server run `~/chrome &` and in Chrome give this url to open Firefox.
+    - Note, the chrome is a shortcut in the home directory, that refers to 'google-chrome-stable' application.
 - [Firefox](http://localhost:5800)^^this is firefox container mapped on the linux network^^
     - In that Firefox instance browse to following URLs
     - [Neo4J](http://neo4j_db:7474/browser/)
+        - Connecting to neo4j db is to use the hostname neo4j://neo4j_db:7687, with username passwords set in .env file.
     - [App](http://app_service:8000/)
         - Try other urls such as 
             - [Health](http://app_service:8000/health)
