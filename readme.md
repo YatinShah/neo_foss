@@ -218,3 +218,9 @@ docker compose down
 # Stop, remove containers, and delete volumes (DELETES ALL DATA)
 docker compose down -v
 ```
+**set following values in .env file at root folder**
+
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=<aStrongpassword>
+NEO4J_HOST=neo4j_db
+NEO4J_PORT=7687
